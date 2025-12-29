@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>清华大学学术报告智能导航</title>
+    <style>
+        body {
+            font-family: "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f4f6f8;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #660099;
+            border-bottom: 2px solid #660099;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        /* --- 智能检索控制台样式 --- */
+        .search-console {
+            background: #f8f9fa;
+            border: 2px solid #660099;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 40px;
+            box-shadow: 0 5px 15px rgba(102, 0, 153, 0.1);
+        }
+        .console-header {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #660099;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        .console-body {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 200px;
+        }
+        .input-group label {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        select, input[type="text"] {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+        .search-btn {
+            background-color: #660099;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: background 0.3s;
+            margin-top: 18px; /* Align with inputs */
+        }
+        .search-btn:hover {
+            background-color: #52007a;
+        }
+        .quick-tags {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .tag-btn {
+            background: #fff;
+            border: 1px solid #660099;
+            color: #660099;
+            padding: 5px 12px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s;
+        }
+        .tag-btn:hover {
+            background: #660099;
+            color: #fff;
+        }
+
+        /* --- 重点推荐区 --- */
+        .featured-section {
+            background-color: #fff9e6;
+            border-left: 5px solid #ffcc00;
+            padding: 15px 20px;
+            margin-bottom: 40px;
+        }
+        .featured-title {
+            font-weight: bold;
+            color: #d35400;
+            margin-bottom: 10px;
+        }
+        .featured-list {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+        .featured-item {
+            min-width: 250px;
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .featured-item h4 { margin: 0 0 5px 0; color: #333; font-size: 1em; }
+        .featured-item p { margin: 0; font-size: 0.85em; color: #666; }
+        .featured-link { color: #660099; text-decoration: none; font-weight: bold; font-size: 0.85em; }
+
+        /* --- 原有网格样式 --- */
+        h2 {
+            color: #444;
+            border-left: 5px solid #660099;
+            padding-left: 15px;
+            margin-top: 50px;
+            font-size: 1.4em;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .card {
+            background-color: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 12px;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: #333;
+            display: block;
+            font-size: 0.9em;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(102, 0, 153, 0.15);
+            border-color: #660099;
+            background-color: #fafafa;
+        }
+        .card-title { font-weight: bold; margin-bottom: 2px; color: #660099; font-size: 1.05em; }
+        .card-desc { font-size: 0.85em; color: #777; }
+        .tag {
+            display: inline-block;
+            background: #eee;
+            color: #666;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            margin-right: 5px;
+            vertical-align: middle;
+        }
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            font-size: 0.8em;
+            color: #999;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎓 清华大学学术报告智能导航</h1>
+
+    <!-- 智能检索控制台 -->
+    <div class="search-console">
+        <div class="console-header">🔍 学术报告检索控制台</div>
+        <div class="console-body">
+            <div class="input-group">
+                <label>关键词 (选填)</label>
+                <input type="text" id="s-key" placeholder="例如：量子、经济、AI...">
+            </div>
+            <div class="input-group">
+                <label>目标院系/平台</label>
+                <select id="s-site">
+                    <option value="tsinghua.edu.cn">全校范围</option>
+                    <option value="phys.tsinghua.edu.cn">物理系</option>
+                    <option value="cs.tsinghua.edu.cn">计算机系</option>
+                    <option value="sem.tsinghua.edu.cn">经管学院</option>
+                    <option value="math.tsinghua.edu.cn">数学系</option>
+                    <option value="life.tsinghua.edu.cn">生命学院</option>
+                    <option value="auto.tsinghua.edu.cn">自动化系</option>
+                    <option value="me.tsinghua.edu.cn">精仪系</option>
+                    <option value="ee.tsinghua.edu.cn">电子系</option>
+                    <option value="che.tsinghua.edu.cn">化学系</option>
+                    <option value="mech.tsinghua.edu.cn">机械系</option>
+                    <option value="civil.tsinghua.edu.cn">土木系</option>
+                    <option value="env.tsinghua.edu.cn">环境学院</option>
+                    <option value="rwxy.tsinghua.edu.cn">人文学院</option>
+                    <option value="sss.tsinghua.edu.cn">社科学院</option>
+                    <option value="law.tsinghua.edu.cn">法学院</option>
+                    <option value="arch.tsinghua.edu.cn">建筑学院</option>
+                    <option value="iiis.tsinghua.edu.cn">交叉信息院</option>
+                    <option value="air.tsinghua.edu.cn">AIR 智能产业院</option>
+                    <option value="ias.tsinghua.edu.cn">高等研究院</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>时间范围</label>
+                <select id="s-time">
+                    <option value="">不限时间</option>
+                    <option value="qdr:w">📅 最近一周 (预告/回顾)</option>
+                    <option value="qdr:m">📅 最近一月</option>
+                    <option value="qdr:y">📅 最近一年</option>
+                </select>
+            </div>
+            <button class="search-btn" onclick="doSearch()">开始检索</button>
+        </div>
+        
+        <div class="quick-tags">
+            <span>🚀 快捷筛选：</span>
+            <button class="tag-btn" onclick="quickSearch('')">本周所有报告</button>
+            <button class="tag-btn" onclick="quickSearch('人工智能 AI')">AI 报告</button>
+            <button class="tag-btn" onclick="quickSearch('经济学')">经济讲座</button>
+            <button class="tag-btn" onclick="quickSearch('量子')">量子信息</button>
+            <button class="tag-btn" onclick="quickSearch('碳中和')">碳中和</button>
+        </div>
+    </div>
+
+    <!-- 重点推荐区 (手动编辑此处可置顶重要讲座) -->
+    <div class="featured-section">
+        <div class="featured-title">🔥 近期重点讲座预告 (示例)</div>
+        <div class="featured-list">
+            <div class="featured-item">
+                <h4>王国维学术讲座</h4>
+                <p>主讲人：诺奖得主某教授<br>时间：本周五 19:00<br>地点：新清华学堂</p>
+                <a href="#" class="featured-link">查看详情 &rarr;</a>
+            </div>
+            <div class="featured-item">
+                <h4>清华AI开放日</h4>
+                <p>主题：大模型的前沿应用<br>时间：下周三 14:00<br>地点：FIT楼报告厅</p>
+                <a href="#" class="featured-link">查看详情 &rarr;</a>
+            </div>
+            <div class="featured-item">
+                <h4>经管杰出学者论坛</h4>
+                <p>主讲人：某知名经济学家<br>时间：下周六 10:00<br>地点：舜德楼</p>
+                <a href="#" class="featured-link">查看详情 &rarr;</a>
+            </div>
+        </div>
+        <div style="font-size:0.8em; color:#999; margin-top:5px;">*注：以上为示例占位符。如有特定重要讲座，请编辑 HTML 源代码替换此处链接。</div>
+    </div>
+
+    <!-- 理工科院系 -->
+    <h2>🔬 理工科院系</h2>
+    <div class="grid">
+        <a href="https://www.phys.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">物理</span>物理系</div>
+            <div class="card-desc">学术活动、Colloquium</div>
+        </a>
+        <a href="https://www.math.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">数学</span>数学科学系</div>
+            <div class="card-desc">学术动态与Seminar</div>
+        </a>
+        <a href="https://www.chem.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">化学</span>化学系</div>
+            <div class="card-desc">化学前沿报告</div>
+        </a>
+        <a href="https://www.life.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">生物</span>生命科学学院</div>
+            <div class="card-desc">生命科学前沿讲座</div>
+        </a>
+        <a href="https://www.cs.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">计算机</span>计算机系</div>
+            <div class="card-desc">计算机学术活动与开放日</div>
+        </a>
+        <a href="https://www.ee.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">电子</span>电子工程系</div>
+            <div class="card-desc">信息与通信技术报告</div>
+        </a>
+        <a href="https://www.au.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">自动化</span>自动化系</div>
+            <div class="card-desc">控制科学与智能系统讲座</div>
+        </a>
+        <a href="https://www.mech.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">机械</span>机械工程系</div>
+            <div class="card-desc">制造、机器人相关学术活动</div>
+        </a>
+        <a href="https://www.che.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">车辆</span>车辆与运载学院</div>
+            <div class="card-desc">智能汽车、动力工程报告</div>
+        </a>
+        <a href="https://www.me.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">精仪</span>精密仪器系</div>
+            <div class="card-desc">光学工程、仪器科学讲座</div>
+        </a>
+        <a href="https://www.energy.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">能源</span>能源与动力工程系</div>
+            <div class="card-desc">热能工程、流体力学报告</div>
+        </a>
+        <a href="https://www.aero.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">航院</span>航天航空学院</div>
+            <div class="card-desc">流体、固体、航空动力学报告</div>
+        </a>
+        <a href="https://www.civil.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">土木</span>土木工程系</div>
+            <div class="card-desc">土木工程、防灾减灾讲座</div>
+        </a>
+        <a href="https://www.hydra.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">水利</span>水利水电工程系</div>
+            <div class="card-desc">水文水资源、河流动力学</div>
+        </a>
+        <a href="https://www.env.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">环境</span>环境学院</div>
+            <div class="card-desc">环境科学、工程与管理报告</div>
+        </a>
+        <a href="https://www.mse.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">材料</span>材料学院</div>
+            <div class="card-desc">材料科学前沿学术报告</div>
+        </a>
+        <a href="https://www.ctce.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">化工</span>化学工程系</div>
+            <div class="card-desc">化学工程与工业生物工程</div>
+        </a>
+        <a href="https://www.arch.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">建筑</span>建筑学院</div>
+            <div class="card-desc">建筑设计、城市规划、风景园林讲座</div>
+        </a>
+    </div>
+
+    <!-- 人文社科经管 -->
+    <h2>📚 人文社科与经管</h2>
+    <div class="grid">
+        <a href="https://www.sem.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">经管</span>经济管理学院 (SEM)</div>
+            <div class="card-desc">“研究”板块下的“学术报告”</div>
+        </a>
+        <a href="https://www.pbcsf.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">五道口</span>五道口金融学院</div>
+            <div class="card-desc">金融业界与学术界高端对话</div>
+        </a>
+        <a href="https://www.sppm.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">公管</span>公共管理学院</div>
+            <div class="card-desc">公共政策、管理讲座</div>
+        </a>
+        <a href="https://www.rwxy.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">人文</span>人文学院</div>
+            <div class="card-desc">历史、哲学、文学等深度讲座</div>
+        </a>
+        <a href="https://www.sss.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">社科</span>社会科学学院</div>
+            <div class="card-desc">政、社、心、国关等</div>
+        </a>
+        <a href="https://www.law.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">法学</span>法学院</div>
+            <div class="card-desc">法学前沿论坛与讲座</div>
+        </a>
+        <a href="https://www.tsjc.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">新闻</span>新闻与传播学院</div>
+            <div class="card-desc">传播学、新媒体研究讲座</div>
+        </a>
+        <a href="https://www.marxism.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">马院</span>马克思主义学院</div>
+            <div class="card-desc">马克思主义理论论坛</div>
+        </a>
+        <a href="https://www.dfll.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">外文</span>外国语言文学系</div>
+            <div class="card-desc">语言学、文学、翻译研究</div>
+        </a>
+        <a href="https://www.ad.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">美院</span>美术学院</div>
+            <div class="card-desc">设计、艺术展览与讲座</div>
+        </a>
+        <a href="https://www.ioe.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title"><span class="tag">教研院</span>教育研究院</div>
+            <div class="card-desc">高等教育、教育政策讲座</div>
+        </a>
+    </div>
+
+    <!-- 书院与研究院 -->
+    <h2>🏛️ 特色书院与前沿研究院</h2>
+    <div class="grid">
+        <a href="https://www.qzc.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title">求真书院</div>
+            <div class="card-desc">数学领军人才培养，大师讲座</div>
+        </a>
+        <a href="https://www.iiis.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title">交叉信息研究院 (IIIS)</div>
+            <div class="card-desc">姚班/智班相关计算机与AI讲座</div>
+        </a>
+        <a href="https://www.ias.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title">高等研究院 (IAS)</div>
+            <div class="card-desc">基础科学前沿，诺奖得主云集</div>
+        </a>
+        <a href="https://www.ymsc.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title">丘成桐数学科学中心 (YMSC)</div>
+            <div class="card-desc">高规格数学报告与会议</div>
+        </a>
+        <a href="https://www.air.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title">智能产业研究院 (AIR)</div>
+            <div class="card-desc">AI 产业与技术跨界报告</div>
+        </a>
+        <a href="https://www.iias.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title">国际与地区研究院</div>
+            <div class="card-desc">区域国别研究讲座</div>
+        </a>
+        <a href="https://www.sigtsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title">深圳国际研究生院 (SIGS)</div>
+            <div class="card-desc">深圳校区各类学术活动</div>
+        </a>
+        <a href="https://www.sc.tsinghua.edu.cn/" target="_blank" class="card">
+            <div class="card-title">苏世民书院</div>
+            <div class="card-desc">全球领导力与公共政策讲座</div>
+        </a>
+    </div>
+
+    <footer>
+        <p>Generated for User | 2023-2024</p>
+    </footer>
+</div>
+
+<script>
+    // 核心搜索功能
+    function doSearch() {
+        var site = document.getElementById('s-site').value;
+        var key = document.getElementById('s-key').value.trim();
+        var time = document.getElementById('s-time').value;
+
+        // 构建基础查询
+        var query = 'site:' + site + ' 学术报告';
+        
+        // 如果有关键词，加上关键词
+        if (key) {
+            query += ' ' + key;
+        }
+
+        // 构建Google搜索URL (支持 tbs 参数进行时间筛选)
+        // qdr:w = past week, qdr:m = past month, qdr:y = past year
+        var googleUrl = 'https://www.google.com/search?q=' + encodeURIComponent(query);
+        if (time) {
+            googleUrl += '&tbs=' + time;
+        }
+        
+        // 打开新窗口
+        window.open(googleUrl, '_blank');
+    }
+
+    // 快捷搜索功能
+    function quickSearch(keyword) {
+        // 自动填充关键词并触发搜索
+        document.getElementById('s-key').value = keyword;
+        // 默认不限制时间，让用户自己选，或者你可以默认设为一周
+        document.getElementById('s-time').value = "qdr:w"; 
+        doSearch();
+    }
+</script>
+
+</body>
+</html>
